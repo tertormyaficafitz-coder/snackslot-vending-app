@@ -216,7 +216,7 @@ reset on every restart.)
    git add .
    git commit -m "Initial commit"
    git branch -M main
-   git remote add origin https://github.com/fitz/vending_app.git
+   git remote add origin https://github.com/Fitz/vending_app.git
    git push -u origin main
    ```
 
