@@ -1,0 +1,11 @@
+.git
+.gitignore
+.containerignore
+.env
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.db
+README.md

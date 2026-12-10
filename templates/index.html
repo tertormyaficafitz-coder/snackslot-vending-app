@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ business_name }} — Order Fresh, Skip the Line</title>
+<meta name="description" content="Browse the menu, pick your slot, order ahead.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<a href="#menu" class="skip-link">Skip to menu</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='branding/logo.jpeg') }}" alt="" class="brand-logo" aria-hidden="true"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+      <span class="brand-mark" aria-hidden="true" style="display:none;">🥤</span>
+      <span class="brand-name">{{ business_name }}</span>
+    </div>
+    <nav class="header-actions">
+      <button class="track-btn" id="trackOrderBtn" type="button">Track order</button>
+      <button class="cart-btn" id="cartToggleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cartDrawer">
+        <span class="cart-icon" aria-hidden="true">🛒</span>
+        <span class="cart-label">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ business_tagline }}</p>
+        <h1>make your order in advance.<br>pick in seconds.</h1>
+        <p class="hero-sub">Order ahead from our full menu and grab it the moment it's ready — no queue, no guesswork.</p>
+        <div class="hero-ctas">
+          <a href="#menu" class="btn btn-primary">Browse the menu</a>
+          <button class="btn btn-ghost" id="heroTrackBtn" type="button">Track an order</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section" id="menu">
+    <div class="section-inner">
+      <div class="menu-heading">
+        <h2>Today's slots</h2>
+        <p>Every item below is live for orders right now.</p>
+      </div>
+
+      <div class="category-pills" id="categoryPills" role="tablist" aria-label="Menu categories">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="menu-grid" id="menuGrid" aria-live="polite">
+        <!-- product cards filled by JS -->
+      </div>
+
+      <p class="empty-state" id="menuEmptyState" hidden>Nothing in this category right now — check back soon.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>&copy; <span id="year"></span> {{ business_name }} Vending. Fresh drops, every day.</p>
+    <a href="/admin" class="admin-link">Staff login</a>
+  </div>
+</footer>
+
+<!-- Cart Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Shopping cart">
+  <div class="drawer-header">
+    <h2>Your cart</h2>
+    <button class="icon-btn" id="closeCartBtn" type="button" aria-label="Close cart">✕</button>
+  </div>
+
+  <div class="cart-items" id="cartItems">
+    <p class="cart-empty" id="cartEmptyMsg">Your cart is empty. Grab something tasty!</p>
+  </div>
+
+  <div class="cart-footer" id="cartFooter" hidden>
+    <div class="cart-total-row">
+      <span>Total</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+    <button class="btn btn-primary btn-block" id="checkoutBtn" type="button">Checkout</button>
+  </div>
+</aside>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="icon-btn modal-close" id="closeCheckoutBtn" type="button" aria-label="Close">✕</button>
+    <h2 id="checkoutTitle">Confirm your order</h2>
+    <form id="checkoutForm" novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="customer_name" id="customerName" placeholder="Your name" required>
+      </label>
+      <label class="field">
+        <span>Phone number</span>
+        <input type="tel" name="phone" id="customerPhone" placeholder="e.g. 0712 345 678" required>
+      </label>
+      <label class="field">
+        <span>Email (optional, for a receipt)</span>
+        <input type="email" name="email" id="customerEmail" placeholder="you@example.com">
+      </label>
+      <label class="field">
+        <span>Notes (optional)</span>
+        <textarea name="notes" id="orderNotes" rows="2" placeholder="Allergies, extra napkins, etc."></textarea>
+      </label>
+
+      <fieldset class="field payment-fieldset" id="paymentMethodField">
+        <legend>Payment method</legend>
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="pay_at_pickup" checked>
+          <span class="payment-option-label">
+            <span class="payment-option-icon" aria-hidden="true">💵</span>
+            <span>Pay at pickup</span>
+          </span>
+        </label>
+        <label class="payment-option" id="mpesaOption" hidden>
+          <input type="radio" name="payment_method" value="mpesa">
+          <span class="payment-option-label">
+            <span class="payment-option-icon" aria-hidden="true">📱</span>
+            <span>Pay with M-Pesa</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="modal-summary" id="checkoutSummary"><!-- filled by JS --></div>
+      <p class="form-error" id="checkoutError" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place order</button>
+    </form>
+  </div>
+</div>
+
+<!-- M-Pesa Waiting Modal -->
+<div class="modal-overlay" id="mpesaWaitOverlay" hidden>
+  <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="mpesaWaitTitle">
+    <div class="mpesa-spinner" aria-hidden="true"></div>
+    <h2 id="mpesaWaitTitle">Check your phone</h2>
+    <p class="confirm-sub">We've sent an M-Pesa prompt to <strong id="mpesaWaitPhone"></strong>. Enter your PIN to complete payment.</p>
+    <p class="confirm-sub" id="mpesaWaitStatus">Waiting for confirmation…</p>
+    <button class="btn btn-ghost btn-block" id="mpesaWaitCancelBtn" type="button">Cancel and pay at pickup instead</button>
+  </div>
+</div>
+
+<!-- Order Confirmation Modal -->
+<div class="modal-overlay" id="confirmOverlay" hidden>
+  <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <button class="icon-btn modal-close" id="closeConfirmBtn" type="button" aria-label="Close">✕</button>
+    <div class="confirm-badge" aria-hidden="true" id="confirmBadge">✅</div>
+    <h2 id="confirmTitle">Order confirmed!</h2>
+    <p class="confirm-code-label">Your pickup code</p>
+    <p class="confirm-code" id="confirmCode">VM250717001</p>
+    <p class="confirm-sub" id="confirmPaymentNote">Show this code at the machine, or use it to track your order.</p>
+    <button class="btn btn-primary btn-block" id="confirmDoneBtn" type="button">Done</button>
+  </div>
+</div>
+
+<!-- Track Order Modal -->
+<div class="modal-overlay" id="trackOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trackTitle">
+    <button class="icon-btn modal-close" id="closeTrackBtn" type="button" aria-label="Close">✕</button>
+    <h2 id="trackTitle">Track your order</h2>
+    <form id="trackForm" novalidate>
+      <label class="field">
+        <span>Pickup code</span>
+        <input type="text" id="trackCodeInput" placeholder="e.g. VM250717001" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Track</button>
+    </form>
+    <div id="trackResult" class="track-result"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

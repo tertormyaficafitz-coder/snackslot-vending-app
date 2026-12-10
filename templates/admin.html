@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Dashboard — {{ business_name }} Vending</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='2') }}">
+</head>
+<body class="admin-body">
+
+<!-- Login screen -->
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm">
+    <div class="login-mark" aria-hidden="true">
+      <img src="{{ url_for('static', filename='branding/logo.png') }}" alt="" class="login-logo"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+      <span style="display:none;">🥤</span>
+    </div>
+    <h1>Staff login</h1>
+    <p class="login-sub">Manage menu items and orders for {{ business_name }} Vending.</p>
+    <label class="field">
+      <span>Username</span>
+      <input type="text" id="loginUsername" autocomplete="username" required>
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input type="password" id="loginPassword" autocomplete="current-password" required>
+    </label>
+    <p class="form-error" id="loginError" hidden></p>
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    <a href="/" class="back-link">← Back to storefront</a>
+  </form>
+</div>
+
+<!-- Dashboard -->
+<div class="admin-shell" id="adminShell" hidden>
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='branding/logo.png') }}" alt="" class="brand-logo" aria-hidden="true"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <span class="brand-mark" aria-hidden="true" style="display:none;">🥤</span>
+        <span class="brand-name">{{ business_name }} <span class="admin-tag">Staff</span></span>
+      </div>
+      <div class="admin-header-actions">
+        <a href="/" class="track-btn">View storefront</a>
+        <button class="btn btn-ghost" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="stats-grid" id="statsGrid" aria-label="Today's summary">
+      <!-- filled by JS -->
+    </section>
+
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab active" id="ordersTab" data-tab="orders" role="tab" aria-selected="true">Orders</button>
+      <button class="admin-tab" id="menuTab" data-tab="menu" role="tab" aria-selected="false">Menu items</button>
+      <button class="admin-tab" id="usersTab" data-tab="users" role="tab" aria-selected="false" hidden>Staff users</button>
+    </div>
+
+    <!-- Orders tab -->
+    <section class="tab-panel" id="ordersPanel">
+      <div class="panel-toolbar">
+        <div class="status-filter" id="statusFilter">
+          <button class="pill active" data-status="all">All</button>
+          <button class="pill" data-status="pending">Pending</button>
+          <button class="pill" data-status="preparing">Preparing</button>
+          <button class="pill" data-status="ready">Ready</button>
+          <button class="pill" data-status="completed">Completed</button>
+          <button class="pill" data-status="cancelled">Cancelled</button>
+        </div>
+        <button class="icon-btn" id="refreshOrdersBtn" type="button" aria-label="Refresh orders">⟳</button>
+      </div>
+      <div class="orders-list" id="ordersList"><!-- filled by JS --></div>
+      <p class="empty-state" id="ordersEmptyState" hidden>No orders in this view yet.</p>
+    </section>
+
+    <!-- Menu tab -->
+    <section class="tab-panel" id="menuPanel" hidden>
+      <section class="hero-image-settings" aria-labelledby="heroImageTitle">
+        <div>
+          <h2 id="heroImageTitle">Storefront hero background</h2>
+          <p class="panel-hint">Upload a background image for the storefront banner. The current image is shown below.</p>
+        </div>
+        <div class="hero-image-controls">
+          <img id="heroImagePreview" class="hero-image-preview" alt="Current storefront hero background" hidden>
+          <form id="heroImageForm">
+            <label class="field">
+              <span>Background image (PNG, JPG, WEBP, or GIF; up to 5 MB)</span>
+              <input type="file" id="heroImageFile" accept="image/png,image/jpeg,image/webp,image/gif" required>
+            </label>
+            <p class="form-error" id="heroImageError" hidden></p>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" id="clearHeroImageBtn" type="button">Use default background</button>
+              <button class="btn btn-primary" type="submit">Save background</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <div class="panel-toolbar">
+        <p class="panel-hint">Manage what's stocked in the machine.</p>
+        <button class="btn btn-primary" id="addProductBtn" type="button">+ Add item</button>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table" id="productsTable">
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"><!-- filled by JS --></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Staff users tab (primary administrator only) -->
+    <section class="tab-panel" id="usersPanel" hidden>
+      <div class="panel-toolbar">
+        <p class="panel-hint">Create staff accounts and choose which dashboard areas each can access.</p>
+        <button class="btn btn-primary" id="addUserBtn" type="button">+ Add staff user</button>
+      </div>
+      <section class="user-editor" id="userEditor" hidden>
+        <h2 id="userEditorTitle">Add staff user</h2>
+        <form id="userForm" novalidate>
+          <input type="hidden" id="userId">
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="userUsername" minlength="3" maxlength="40" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Password <small id="userPasswordHint">At least 10 characters</small></span>
+            <input type="password" id="userPassword" minlength="10" autocomplete="new-password">
+          </label>
+          <fieldset class="field permission-fieldset">
+            <legend>Dashboard access</legend>
+            <label class="checkbox-field">
+              <input type="checkbox" name="userPermission" value="orders">
+              <span>Orders - view orders, update statuses, and view sales stats</span>
+            </label>
+            <label class="checkbox-field">
+              <input type="checkbox" name="userPermission" value="menu">
+              <span>Menu items - add/edit products and manage the storefront background</span>
+            </label>
+          </fieldset>
+          <label class="field checkbox-field" id="userActiveField">
+            <input type="checkbox" id="userActive" checked>
+            <span>Account active</span>
+          </label>
+          <p class="form-error" id="userFormError" hidden></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="cancelUserEditBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save user</button>
+          </div>
+        </form>
+      </section>
+      <div class="table-wrap">
+        <table class="admin-table" id="usersTable">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Dashboard access</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="usersEmptyState" hidden>No staff accounts yet.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Product edit modal -->
+<div class="modal-overlay" id="productModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <button class="icon-btn modal-close" id="closeProductModalBtn" type="button" aria-label="Close">✕</button>
+    <h2 id="productModalTitle">Add menu item</h2>
+    <form id="productForm" novalidate>
+      <input type="hidden" id="productId">
+      <label class="field">
+        <span>Name</span>
+        <input type="text" id="productName" required>
+      </label>
+      <label class="field">
+        <span>Description</span>
+        <textarea id="productDescription" rows="2"></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Category</span>
+          <input type="text" id="productCategory" placeholder="e.g. Snacks" required>
+        </label>
+        <label class="field">
+          <span>Emoji (fallback if no photo)</span>
+          <input type="text" id="productEmoji" placeholder="🍔" maxlength="4">
+        </label>
+      </div>
+      <label class="field">
+        <span>Photo</span>
+        <div class="image-picker-row">
+          <img id="productImagePreview" class="image-preview" alt="" hidden>
+          <select id="productImageFilename">
+            <option value="">No photo — use emoji</option>
+          </select>
+        </div>
+        <p class="field-hint">
+          Drop image files into <code>static/product_images/</code> on the server, then pick one here.
+        </p>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Price</span>
+          <input type="number" id="productPrice" min="0" step="0.01" required>
+        </label>
+        <label class="field">
+          <span>Stock</span>
+          <input type="number" id="productStock" min="0" step="1" required>
+        </label>
+      </div>
+      <label class="field checkbox-field">
+        <input type="checkbox" id="productAvailable" checked>
+        <span>Available for purchase</span>
+      </label>
+      <p class="form-error" id="productFormError" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="deleteProductBtn" hidden>Delete item</button>
+        <button type="submit" class="btn btn-primary">Save item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/admin.js', v='2') }}"></script>
+</body>
+</html>
