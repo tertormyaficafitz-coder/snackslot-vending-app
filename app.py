@@ -28,8 +28,8 @@ import notifications
 
 logger = logging.getLogger(__name__)
 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "vending123")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 VALID_STATUSES = {"pending", "preparing", "ready", "completed", "cancelled"}
 ADMIN_PERMISSIONS = {"orders", "menu"}
 
